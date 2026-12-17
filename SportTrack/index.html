@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<meta name="description" content="SportTrack: evaluación y seguimiento del rendimiento deportivo.">
+<link rel="manifest" href="manifest.webmanifest">
+<title>SportTrack · Rendimiento deportivo</title>
+<style>
+:root{--bg:#f5f6f8;--panel:#fff;--ink:#17202e;--muted:#697586;--line:#e6e9ef;--accent:#2563eb;--accent-soft:#eff6ff;--green:#15803d;--red:#b91c1c;--amber:#a16207;--radius:16px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+header{background:#111827;color:white;padding:18px max(20px,calc((100vw - 1180px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:-.5px}.logo{width:34px;height:34px;border-radius:11px;background:#2563eb;display:grid;place-items:center;font-weight:900}
+header small{color:#cbd5e1;font-weight:500;font-size:12px}
+.wrap{max-width:1180px;margin:auto;padding:24px 18px 60px}.topline{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+h1{font-size:27px;letter-spacing:-.8px;margin:0 0 4px}h2{font-size:18px;margin:0 0 14px}h3{font-size:15px;margin:0 0 8px}.muted{color:var(--muted)}.small{font-size:12px}
+.tabs{display:flex;gap:7px;overflow:auto;padding:4px 0 14px;margin-bottom:8px}.tab{border:1px solid var(--line);background:white;border-radius:999px;padding:9px 14px;white-space:nowrap;color:#475569}.tab.active{background:#111827;color:white;border-color:#111827}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;min-width:0}.span-12{grid-column:span 12}.span-8{grid-column:span 8}.span-6{grid-column:span 6}.span-4{grid-column:span 4}
+.kpi{font-size:29px;font-weight:800;letter-spacing:-1px}.kpi-label{font-size:12px;color:var(--muted)}
+.btn{border:0;border-radius:11px;padding:10px 14px;background:#111827;color:white;font-weight:650}.btn.primary{background:var(--accent)}.btn.light{background:#f1f5f9;color:#1e293b}.btn.danger{background:#fee2e2;color:#991b1b}.btn:disabled{opacity:.45;cursor:not-allowed}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.field{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}.field label{font-size:12px;font-weight:700;color:#475569}.field input,.field select,.field textarea{width:100%;border:1px solid #d8dee8;border-radius:10px;padding:10px 11px;background:white;color:var(--ink);min-height:42px}.field textarea{min-height:78px;resize:vertical}
+.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.full{grid-column:1/-1}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+.pill{display:inline-flex;padding:4px 8px;border-radius:999px;background:#f1f5f9;font-size:11px;font-weight:700}.good{color:var(--green);background:#dcfce7}.bad{color:var(--red);background:#fee2e2}.warn{color:var(--amber);background:#fef3c7}
+.empty{text-align:center;padding:35px 12px;color:var(--muted)}.empty strong{display:block;color:var(--ink);margin-bottom:5px}
+.bar{height:9px;border-radius:99px;background:#edf0f4;overflow:hidden}.bar>i{display:block;height:100%;background:var(--accent);border-radius:99px}
+canvas{width:100%;height:230px;display:block}
+.notice{padding:12px 14px;background:#eff6ff;border:1px solid #dbeafe;border-radius:12px;color:#1e40af;font-size:13px}
+.hidden{display:none!important}.row{display:flex;justify-content:space-between;gap:10px;align-items:center}.listitem{padding:12px 0;border-bottom:1px solid var(--line)}.listitem:last-child{border:0}
+footer{color:var(--muted);font-size:11px;text-align:center;margin-top:26px}
+@media(max-width:760px){.span-8,.span-6,.span-4{grid-column:span 12}.wrap{padding:18px 13px 45px}header{padding:13px 15px}.formgrid{grid-template-columns:1fr}h1{font-size:24px}.card{padding:15px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="logo">S</div><div>SportTrack <small style="display:block">EVALUACIÓN Y RENDIMIENTO</small></div></div><div class="small" id="saveState">Datos guardados en este dispositivo</div></header>
+<main class="wrap">
+<div class="topline"><div><h1>Panel de rendimiento</h1><div class="muted">Evalúa, compara y comprende la evolución deportiva.</div></div><div class="actions"><button class="btn light" id="exportBtn">Exportar copia</button><button class="btn light" id="importBtn">Importar copia</button><input id="importFile" type="file" accept="application/json" class="hidden"></div></div>
+<nav class="tabs" aria-label="Secciones">
+<button class="tab active" data-tab="inicio">Resumen</button><button class="tab" data-tab="deportistas">Deportistas</button><button class="tab" data-tab="evaluaciones">Evaluaciones</button><button class="tab" data-tab="evolucion">Evolución</button><button class="tab" data-tab="informes">Informes</button>
+</nav>
+<section id="inicio" class="page">
+<div class="grid">
+<div class="card span-4"><div class="kpi" id="kAthletes">0</div><div class="kpi-label">Deportistas registrados</div></div>
+<div class="card span-4"><div class="kpi" id="kTests">0</div><div class="kpi-label">Evaluaciones realizadas</div></div>
+<div class="card span-4"><div class="kpi" id="kSports">0</div><div class="kpi-label">Deportes representados</div></div>
+<div class="card span-8"><h2>Últimas evaluaciones</h2><div id="recent"></div></div>
+<div class="card span-4"><h2>Acceso rápido</h2><div class="actions" style="flex-direction:column"><button class="btn primary" onclick="showTab('deportistas')">＋ Añadir deportista</button><button class="btn light" onclick="showTab('evaluaciones')">＋ Registrar evaluación</button><button class="btn light" onclick="showTab('evolucion')">Ver evolución</button></div><p class="muted small" style="margin-top:16px">Empieza creando una ficha y después registra sus resultados.</p></div>
+<div class="card span-12"><div class="notice"><b>Interpretación responsable:</b> SportTrack muestra cambios observados en las pruebas. No realiza diagnósticos médicos ni determina por sí sola la causa de una variación. Repite los tests con el mismo protocolo y condiciones comparables.</div></div>
+</div></section>
+<section id="deportistas" class="page hidden">
+<div class="grid"><div class="card span-4"><h2>Nuevo deportista</h2><form id="athleteForm">
+<div class="field"><label>Nombre o código *</label><input id="aName" required maxlength="70" placeholder="Ej. Deportista 01"></div>
+<div class="formgrid"><div class="field"><label>Edad</label><input id="aAge" type="number" min="5" max="100" placeholder="18"></div><div class="field"><label>Sexo (opcional)</label><select id="aSex"><option value="">No indicado</option><option>Femenino</option><option>Masculino</option><option>Otro / prefiero no indicar</option></select></div></div>
+<div class="field"><label>Deporte *</label><select id="aSport"><option>Fútbol</option><option>Baloncesto</option><option>Atletismo</option><option>Tenis</option><option>Musculación</option><option>Natación</option><option>Voleibol</option><option>Otros</option></select></div>
+<div class="field"><label>Posición / especialidad</label><input id="aRole" maxlength="60" placeholder="Ej. Delantero, velocista..."></div>
+<div class="field"><label>Nivel</label><select id="aLevel"><option>Recreativo</option><option>Amateur</option><option>Federado</option><option>Competición</option><option>Alto rendimiento</option></select></div>
+<div class="field"><label>Observaciones</label><textarea id="aNotes" maxlength="500" placeholder="Información útil para contextualizar las pruebas"></textarea></div>
+<button class="btn primary" type="submit">Guardar deportista</button></form></div>
+<div class="card span-8"><div class="row"><h2>Listado de deportistas</h2><span class="pill" id="athleteCount">0 fichas</span></div><div id="athleteList"></div></div></div>
+</section>
+<section id="evaluaciones" class="page hidden">
+<div class="grid"><div class="card span-6"><h2>Registrar prueba física</h2><form id="testForm">
+<div class="field"><label>Deportista *</label><select id="tAthlete" required></select></div>
+<div class="formgrid"><div class="field"><label>Fecha *</label><input id="tDate" type="date" required></div><div class="field"><label>Capacidad *</label><select id="tCapacity"><option>Velocidad</option><option>Fuerza</option><option>Resistencia</option><option>Agilidad</option><option>Potencia</option><option>Otra</option></select></div></div>
+<div class="field"><label>Test / ejercicio *</label><select id="tTest"></select></div>
+<div class="formgrid"><div class="field"><label>Resultado *</label><input id="tValue" type="number" step="any" required placeholder="Ej. 3.25"></div><div class="field"><label>Unidad *</label><select id="tUnit"><option value="s">segundos (s)</option><option value="cm">centímetros (cm)</option><option value="m">metros (m)</option><option value="kg">kilogramos (kg)</option><option value="reps">repeticiones</option><option value="palieres">palieres</option><option value="ml/kg/min">ml/kg/min</option><option value="W">vatios (W)</option><option value="nivel">nivel / puntuación</option></select></div></div>
+<div class="field"><label>Condiciones y protocolo</label><textarea id="tProtocol" maxlength="500" placeholder="Ej. superficie, calentamiento, descanso, dispositivo, distancia..."></textarea></div>
+<div class="field"><label>Esfuerzo percibido (opcional, 1-10)</label><input id="tRpe" type="number" min="1" max="10" placeholder="7"></div>
+<button class="btn primary" type="submit">Guardar resultado</button></form></div>
+<div class="card span-6"><h2>Tests sugeridos por deporte</h2><div class="field"><label>Selecciona un deporte</label><select id="guideSport"><option>Fútbol</option><option>Baloncesto</option><option>Atletismo</option><option>Tenis</option><option>Musculación</option><option>Natación</option><option>Voleibol</option><option>Otros</option></select></div><div id="testGuide"></div><p class="muted small">Son propuestas orientativas. Comprueba el protocolo, la validez y la adecuación antes de aplicarlos.</p></div>
+<div class="card span-12"><h2>Historial de resultados</h2><div id="testList"></div></div></div>
+</section>
+<section id="evolucion" class="page hidden">
+<div class="grid"><div class="card span-4"><h2>Seleccionar análisis</h2><div class="field"><label>Deportista</label><select id="chartAthlete"></select></div><div class="field"><label>Prueba</label><select id="chartTest"></select></div><div class="notice small">Las pruebas solo se comparan si coinciden el nombre del test y la unidad. Menor tiempo suele ser mejor en pruebas cronometradas; mayor resultado suele ser mejor en distancia, carga o repeticiones.</div></div><div class="card span-8"><h2>Progreso registrado</h2><div id="chartSummary" class="muted small">Selecciona un deportista y una prueba.</div><canvas id="progressChart" width="900" height="300" aria-label="Gráfica de evolución"></canvas><div id="trendText"></div></div><div class="card span-12"><h2>Comparación entre dos mediciones</h2><div id="comparison"></div></div></div>
+</section>
+<section id="informes" class="page hidden">
+<div class="grid"><div class="card span-4"><h2>Generar informe</h2><div class="field"><label>Deportista</label><select id="reportAthlete"></select></div><p class="muted small">Genera una vista imprimible que puedes guardar como PDF desde el navegador.</p><button class="btn primary" id="printBtn">Abrir informe / Imprimir PDF</button></div><div class="card span-8"><h2>Buenas prácticas de evaluación</h2><ul class="muted small"><li>Utiliza el mismo protocolo, superficie, material y calentamiento.</li><li>Registra unidades y condiciones de cada medición.</li><li>Evita comparar directamente pruebas distintas.</li><li>Interpreta las tendencias junto con la carga, descanso y contexto.</li><li>Usa baremos adecuados a edad, sexo cuando corresponda, nivel y deporte.</li></ul></div><div class="card span-12"><h2>Privacidad y copias de seguridad</h2><p class="muted small">Los datos se guardan en este navegador. No introduzcas datos sensibles innecesarios. Exporta una copia periódicamente y protégela. Si compartes el dispositivo, utiliza un perfil separado.</p><button class="btn light" id="clearBtn">Borrar todos los datos de este dispositivo</button></div></div>
+</section>
+<footer>SportTrack · Herramienta educativa de seguimiento físico · No sustituye una valoración médica o profesional.</footer>
+</main>
+<script>
+const KEY='sporttrack_v1';
+const testsBySport={
+'Fútbol':['Sprint 10 m','Sprint 20 m','Sprint 30 m','Yo-Yo IR1','Course Navette 20 m','CMJ (salto vertical)','Test 505','Salto horizontal'],
+'Baloncesto':['Sprint 10 m','Sprint 20 m','Yo-Yo IR1','T-test','CMJ (salto vertical)','Saltos repetidos','Lanzamiento balón medicinal'],
+'Atletismo':['Sprint 30 m','Sprint 60 m','Cooper 12 min','Carrera 1000 m','Carrera 2000 m','Salto horizontal','CMJ (salto vertical)'],
+'Tenis':['Sprint 5 m','Sprint 10 m','Sprint 20 m','Test 505','30-15 IFT','CMJ (salto vertical)','Desplazamiento lateral'],
+'Musculación':['Sentadilla 1RM estimada','Press banca 1RM estimada','Peso muerto 1RM estimada','Flexiones máximas','Plancha (segundos)','CMJ (salto vertical)'],
+'Natación':['50 m libres','100 m libres','200 m libres','400 m libres','Test CSS (ritmo)','Salto vertical','Dinamometría (fuerza)'],
+'Voleibol':['Sprint 10 m','Sprint 20 m','CMJ (salto vertical)','Salto de bloqueo','Salto de ataque','T-test','Lanzamiento balón medicinal'],
+'Otros':['Sprint 10 m','Sprint 20 m','Course Navette 20 m','Cooper 12 min','CMJ (salto vertical)','Salto horizontal','Flexiones máximas']
+};
+let db=load();
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{athletes:[],tests:[]}}catch(e){return {athletes:[],tests:[]}}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));document.getElementById('saveState').textContent='Guardado · '+new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});renderAll()}
+function id(){return crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random()}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showTab(tab){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('hidden',x.id!==tab));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));if(tab==='evolucion')renderEvolution()}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+function athlete(id){return db.athletes.find(a=>a.id===id)}
+function renderAll(){renderHome();renderAthletes();renderSelects();renderTests();renderGuide();renderEvolution()}
+function renderHome(){
+document.getElementById('kAthletes').textContent=db.athletes.length;document.getElementById('kTests').textContent=db.tests.length;document.getElementById('kSports').textContent=new Set(db.athletes.map(a=>a.sport)).size;
+let recent=[...db.tests].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6);
+document.getElementById('recent').innerHTML=recent.length?recent.map(t=>`<div class="listitem row"><div><b>${esc(t.test)}</b><div class="muted small">${esc(athlete(t.athleteId)?.name||'Deportista eliminado')} · ${esc(t.date)}</div></div><b>${t.value} ${esc(t.unit)}</b></div>`).join(''):'<div class="empty"><strong>Aún no hay evaluaciones</strong>Crea un deportista y registra su primera prueba.</div>';
+}
+function renderAthletes(){
+document.getElementById('athleteCount').textContent=db.athletes.length+' fichas';
+document.getElementById('athleteList').innerHTML=db.athletes.length?db.athletes.map(a=>`<div class="listitem"><div class="row"><div><b>${esc(a.name)}</b><div class="muted small">${esc(a.sport)} · ${esc(a.level)} ${a.age?'· '+a.age+' años':''}</div><div class="muted small">${esc(a.role||'Sin especialidad')}</div></div><div class="actions"><button class="btn light" onclick="showAthleteTests('${a.id}')">Ver pruebas</button><button class="btn danger" onclick="deleteAthlete('${a.id}')">Eliminar</button></div></div></div>`).join(''):'<div class="empty"><strong>No hay deportistas</strong>Completa el formulario para crear la primera ficha.</div>';
+}
+function renderSelects(){
+const opts=db.athletes.map(a=>`<option value="${a.id}">${esc(a.name)} · ${esc(a.sport)}</option>`).join('');
+['tAthlete','chartAthlete','reportAthlete'].forEach(k=>{let el=document.getElementById(k),old=el.value;el.innerHTML=opts||'<option value="">Añade primero un deportista</option>';if([...el.options].some(o=>o.value===old))el.value=old});
+renderTestOptions();
+}
+function renderTestOptions(){
+let aid=document.getElementById('tAthlete').value,a=athlete(aid),sport=a?.sport||document.getElementById('guideSport').value;
+let list=testsBySport[sport]||testsBySport.Otros;
+document.getElementById('tTest').innerHTML=list.map(t=>`<option>${esc(t)}</option>`).join('')+'<option value="__custom">Otro test (escribir nombre)</option>';
+}
+function renderGuide(){let s=document.getElementById('guideSport').value;document.getElementById('testGuide').innerHTML=(testsBySport[s]||testsBySport.Otros).map(t=>`<div class="listitem small">${esc(t)}</div>`).join('')}
+document.getElementById('guideSport').addEventListener('change',renderGuide);
+document.getElementById('tAthlete').addEventListener('change',renderTestOptions);
+document.getElementById('athleteForm').addEventListener('submit',e=>{e.preventDefault();let a={id:id(),name:aName.value.trim(),age:aAge.value?Number(aAge.value):null,sex:aSex.value,sport:aSport.value,role:aRole.value.trim(),level:aLevel.value,notes:aNotes.value.trim()};if(!a.name)return;db.athletes.push(a);e.target.reset();save();showTab('deportistas')});
+window.deleteAthlete=function(aid){if(!confirm('¿Eliminar esta ficha y todas sus evaluaciones?'))return;db.athletes=db.athletes.filter(a=>a.id!==aid);db.tests=db.tests.filter(t=>t.athleteId!==aid);save()};
+window.showAthleteTests=function(aid){document.getElementById('tAthlete').value=aid;renderTestOptions();showTab('evaluaciones')};
+document.getElementById('tTest').addEventListener('change',e=>{if(e.target.value==='__custom'){let v=prompt('Nombre del test:');if(v){let o=document.createElement('option');o.textContent=v;o.value=v;e.target.insertBefore(o,e.target.querySelector('option[value="__custom"]'));e.target.value=v}else renderTestOptions()}});
+document.getElementById('tDate').value=new Date().toISOString().slice(0,10);
+document.getElementById('testForm').addEventListener('submit',e=>{e.preventDefault();let aid=tAthlete.value;if(!aid)return alert('Selecciona un deportista.');let test=tTest.value;if(test==='__custom')return;let v=Number(tValue.value);if(!Number.isFinite(v))return;db.tests.push({id:id(),athleteId:aid,date:tDate.value,capacity:tCapacity.value,test,value:v,unit:tUnit.value,protocol:tProtocol.value.trim(),rpe:tRpe.value?Number(tRpe.value):null});e.target.reset();tDate.value=new Date().toISOString().slice(0,10);save();showTab('evaluaciones')});
+function renderTests(){let rows=[...db.tests].sort((a,b)=>b.date.localeCompare(a.date));document.getElementById('testList').innerHTML=rows.length?`<div style="overflow:auto"><table><thead><tr><th>Fecha</th><th>Deportista</th><th>Capacidad</th><th>Prueba</th><th>Resultado</th><th></th></tr></thead><tbody>${rows.map(t=>`<tr><td>${esc(t.date)}</td><td>${esc(athlete(t.athleteId)?.name||'—')}</td><td>${esc(t.capacity)}</td><td>${esc(t.test)}</td><td><b>${t.value} ${esc(t.unit)}</b></td><td><button class="btn danger" onclick="deleteTest('${t.id}')">×</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Todavía no se han registrado pruebas.</div>'}
+window.deleteTest=function(tid){if(confirm('¿Eliminar este resultado?')){db.tests=db.tests.filter(t=>t.id!==tid);save()}};
+function renderEvolution(){
+let aid=chartAthlete.value||db.athletes[0]?.id; if(aid&&chartAthlete.value!==aid)chartAthlete.value=aid;
+let tests=db.tests.filter(t=>t.athleteId===aid),names=[...new Set(tests.map(t=>t.test+' · '+t.unit))],sel=chartTest.value;
+chartTest.innerHTML=names.map(n=>`<option>${esc(n)}</option>`).join('')||'<option value="">Sin pruebas</option>';if(names.includes(sel))chartTest.value=sel;
+let chosen=chartTest.value,parts=chosen.split(' · '),arr=tests.filter(t=>t.test===parts[0]&&t.unit===parts.slice(1).join(' · ')).sort((a,b)=>a.date.localeCompare(b.date));
+drawChart(arr);let summary=document.getElementById('chartSummary'),trend=document.getElementById('trendText'),comp=document.getElementById('comparison');
+if(!arr.length){summary.textContent='Registra al menos dos mediciones de una misma prueba para analizar la evolución.';trend.innerHTML='';comp.innerHTML='<div class="empty">No hay datos comparables todavía.</div>';return}
+summary.textContent=arr.length+' medición(es) · '+parts[0]+' · '+parts.slice(1).join(' ');
+if(arr.length>=2){let first=arr[0],last=arr[arr.length-1],delta=last.value-first.value,pct=first.value?delta/Math.abs(first.value)*100:null,lower=['s','min'].includes(last.unit)||/sprint|carrera|50 m|100 m|200 m|400 m/i.test(last.test);let better=lower?delta<0:delta>0;trend.innerHTML=`<div class="notice" style="margin-top:12px"><b>${better?'El último resultado es favorable respecto al primero.':'El último resultado es inferior o requiere revisión.'}</b><br>${first.value} → ${last.value} ${esc(last.unit)} · Variación: ${delta>0?'+':''}${delta.toFixed(2)} ${esc(last.unit)}${pct!==null?' ('+(pct>0?'+':'')+pct.toFixed(1)+'%)':''}. <br><span class="small">Orientación automática basada en la dirección habitual del resultado; confirma que el protocolo sea equivalente.</span></div>`;
+comp.innerHTML=`<table><thead><tr><th>Primera medición</th><th>Última medición</th><th>Cambio</th></tr></thead><tbody><tr><td>${esc(first.date)}<br><b>${first.value} ${esc(first.unit)}</b></td><td>${esc(last.date)}<br><b>${last.value} ${esc(last.unit)}</b></td><td>${delta>0?'+':''}${delta.toFixed(2)} (${pct?.toFixed(1)||'—'}%)</td></tr></tbody></table>`}
+else{trend.innerHTML='<p class="muted small">Añade otra medición para comparar resultados.</p>';comp.innerHTML='<div class="empty">Se necesitan al menos dos mediciones de la misma prueba.</div>'}
+}
+function drawChart(arr){let c=document.getElementById('progressChart'),ctx=c.getContext('2d'),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);ctx.strokeStyle='#e5e7eb';ctx.fillStyle='#64748b';ctx.font='14px system-ui';for(let i=0;i<5;i++){let y=25+i*(h-60)/4;ctx.beginPath();ctx.moveTo(55,y);ctx.lineTo(w-20,y);ctx.stroke()}if(!arr.length){ctx.fillText('Sin datos para representar',60,145);return}let vals=arr.map(x=>x.value),min=Math.min(...vals),max=Math.max(...vals);if(min===max){min-=1;max+=1}let xstep=arr.length===1?0:(w-100)/(arr.length-1);ctx.strokeStyle='#2563eb';ctx.lineWidth=3;ctx.beginPath();arr.forEach((p,i)=>{let x=55+i*xstep,y=25+(max-p.value)/(max-min)*(h-60);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)});ctx.stroke();arr.forEach((p,i)=>{let x=55+i*xstep,y=25+(max-p.value)/(max-min)*(h-60);ctx.fillStyle='#2563eb';ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.fill();ctx.fillStyle='#475569';ctx.font='12px system-ui';ctx.fillText(String(p.value),x-12,y-12);ctx.fillText(p.date.slice(5),x-17,h-12)})}
+document.getElementById('chartAthlete').addEventListener('change',renderEvolution);document.getElementById('chartTest').addEventListener('change',renderEvolution);
+function makeReport(aid){let a=athlete(aid);if(!a)return null;let tests=db.tests.filter(t=>t.athleteId===aid).sort((x,y)=>x.date.localeCompare(y.date));return `<h1>Informe SportTrack</h1><h2>${esc(a.name)}</h2><p>${esc(a.sport)} · ${esc(a.level)} · ${a.age||'Edad no indicada'}</p><p>Fecha de generación: ${new Date().toLocaleDateString('es-ES')}</p><h3>Historial de pruebas</h3><table><tr><th>Fecha</th><th>Capacidad</th><th>Prueba</th><th>Resultado</th></tr>${tests.map(t=>`<tr><td>${esc(t.date)}</td><td>${esc(t.capacity)}</td><td>${esc(t.test)}</td><td>${t.value} ${esc(t.unit)}</td></tr>`).join('')}</table><p><small>Informe descriptivo. La interpretación depende de la validez del protocolo y de las condiciones de evaluación. No constituye diagnóstico médico.</small></p>`}
+document.getElementById('printBtn').addEventListener('click',()=>{let content=makeReport(reportAthlete.value);if(!content)return alert('Selecciona un deportista.');let win=window.open('','_blank');if(!win)return alert('Permite ventanas emergentes para generar el informe.');win.document.write(`<html><head><title>Informe SportTrack</title><style>body{font:14px Arial;margin:35px;color:#17202e}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #ddd;padding:8px;text-align:left}small{color:#666}</style></head><body>${content}<script>window.onload=()=>window.print()<\/script></body></html>`);win.document.close()});
+document.getElementById('exportBtn').addEventListener('click',()=>{let blob=new Blob([JSON.stringify({app:'SportTrack',version:1,exportedAt:new Date().toISOString(),...db},null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='sporttrack-copia-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href)});
+document.getElementById('importBtn').addEventListener('click',()=>importFile.click());
+document.getElementById('importFile').addEventListener('change',async e=>{let f=e.target.files[0];if(!f)return;try{let data=JSON.parse(await f.text());if(!Array.isArray(data.athletes)||!Array.isArray(data.tests))throw Error();if(!confirm('La importación sustituirá los datos actuales. ¿Continuar?'))return;db={athletes:data.athletes,tests:data.tests};save();alert('Copia importada correctamente.')}catch(err){alert('El archivo no es una copia válida de SportTrack.')}e.target.value=''});
+document.getElementById('clearBtn').addEventListener('click',()=>{if(confirm('Esto eliminará permanentemente todas las fichas y evaluaciones guardadas en este navegador. ¿Has exportado una copia?')&&confirm('Confirmación final: ¿borrar todos los datos?')){db={athletes:[],tests:[]};save()}});
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+renderAll();
+</script>
+</body></html>
